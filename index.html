@@ -409,7 +409,7 @@
     [25, 50, 75, 90].forEach(m => {
       if (current >= m && !milestones[m]) {
         milestones[m] = true;
-        track('scroll_depth', { milestone: m + '%', max_scroll: maxScrollPct });
+        /* deduped: handled by v200 scroll.milestone */
       }
     });
   };
@@ -418,7 +418,7 @@
   [10, 30, 60, 120].forEach(sec => {
     setTimeout(() => {
       if (document.visibilityState !== 'hidden') {
-        track('dwell_milestone', { seconds: sec, max_scroll: maxScrollPct });
+        /* deduped: handled by v200 dwell.heartbeat */
       }
     }, sec * 1000);
   });
@@ -430,18 +430,14 @@
     const text = (target.textContent || '').trim().slice(0, 32);
     const id = target.id || '';
     if (id.includes('export') || id.includes('run') || target.classList.contains('aq-tpl-pill')) return;
-    track('ui_click', {
-      target_tag: target.tagName.toLowerCase(),
-      target_text: text,
-      href: href.slice(0, 48)
-    });
+    /* deduped: handled by v200 button.click */
   });
 
   let exitTracked = false;
   document.addEventListener('mouseleave', (e) => {
     if (e.clientY <= 10 && !exitTracked) {
       exitTracked = true;
-      track('exit_intent', { max_scroll: maxScrollPct });
+      /* deduped: handled by v200 exit.intent_triggered */
     }
   });
 
@@ -523,6 +519,7 @@
 </script>
 <!-- AxiomWeave v200.0 Apex Universal Telemetry -->
 <script>
+window.AW_PROJECT_SLUG = 'aetherquant';
 /**
  * AxiomWeave Universal Visitor & On-Site Action Telemetry Engine (v200.1 Apex)
  * ============================================================================
@@ -539,7 +536,24 @@
 
   // Always target the live Client Platform API (relative /v1 404s on static venture sites)
   const API_ENDPOINT = (window.AW_TELEMETRY_ENDPOINT || 'https://client-platform-rho.vercel.app/v1/public/sandbox/telemetry');
-  const PROJECT = (window.AW_PROJECT_SLUG || window.location.hostname.replace(/\./g, '_') || 'axiomweave_fleet');
+  const HOST_SLUG_MAP = {
+    'aetherquant.cloud': 'aetherquant',
+    'www.aetherquant.cloud': 'aetherquant',
+    'devpulse.live': 'devpulse',
+    'www.devpulse.live': 'devpulse',
+    'nichestack.online': 'nichestack',
+    'www.nichestack.online': 'nichestack',
+    'shieldaudit.digital': 'shieldaudit',
+    'www.shieldaudit.digital': 'shieldaudit',
+    'copyflow.cloud': 'copyflow',
+    'www.copyflow.cloud': 'copyflow',
+    'leadnexus.business': 'leadnexus',
+    'www.leadnexus.business': 'leadnexus',
+    'eminencecore.com': 'eminencecore',
+    'www.eminencecore.com': 'eminencecore',
+  };
+  const _host = (window.location.hostname || '').toLowerCase();
+  const PROJECT = (window.AW_PROJECT_SLUG || HOST_SLUG_MAP[_host] || _host.replace(/\./g, '_') || 'axiomweave_fleet');
 
   const getSessionId = () => {
     try {
@@ -609,10 +623,12 @@
   const refInfo = detectReferrerType();
   emit('page.visit', {
     referrer_type: refInfo.source,
+    raw_referrer: refInfo.raw_referrer || '',
     is_ai_search: refInfo.is_ai,
+    is_webdriver: Boolean(navigator && navigator.webdriver),
     viewport_w: window.innerWidth,
     viewport_h: window.innerHeight,
-    user_agent_short: (navigator.userAgent || '').substring(0, 100)
+    user_agent_short: (navigator.userAgent || '').substring(0, 120)
   });
 
   const scrollMilestones = { 25: false, 50: false, 75: false, 90: false };
