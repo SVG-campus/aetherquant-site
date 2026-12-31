@@ -6,4 +6,30 @@ Disallow: /dashboard
 Disallow: /dashboard.html
 Disallow: /client-portal
 
+# Explicitly allow major AI search / answer-engine crawlers on public marketing pages
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /login
+Disallow: /dashboard
+
+User-agent: GPTBot
+Allow: /
+Disallow: /login
+Disallow: /dashboard
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /login
+Disallow: /dashboard
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /login
+Disallow: /dashboard
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /login
+Disallow: /dashboard
+
 Sitemap: https://aetherquant.cloud/sitemap.xml
